@@ -18,4 +18,4 @@ RUN mkdir /var/run/sshd && \
 
 EXPOSE 22
 
-CMD ["bash", "-c", "service ssh start && service cron start && exec sleep infinity"]
+CMD ["bash", "-c", "chown -R ubuntu:ubuntu /home/ubuntu && service ssh start && service cron start && exec sleep infinity"]
