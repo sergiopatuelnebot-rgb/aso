@@ -1,0 +1,17 @@
+---
+- name: Actualizar cache e instalar paquetes comunes
+  ansible.builtin.apt:
+    name:
+      - curl
+      - tree
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Crear directorio base de la organizacion
+  ansible.builtin.file:
+    path: "{{ ruta_base }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"

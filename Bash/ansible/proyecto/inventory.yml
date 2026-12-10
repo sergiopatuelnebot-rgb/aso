@@ -1,0 +1,11 @@
+---
+all:
+  children:
+    portal:
+      hosts:
+        web1:
+        web2:
+    archivo:
+      hosts:
+        db1:
+        db2:

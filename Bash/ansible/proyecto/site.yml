@@ -1,0 +1,18 @@
+---
+- name: Desplegar portal web del Archivo Municipal
+  hosts: portal
+  become: true
+  vars_files:
+    - secretos.yml
+  roles:
+    - comun
+    - portal_web
+
+- name: Desplegar nodos de gestion del Archivo Municipal
+  hosts: archivo
+  become: true
+  vars_files:
+    - secretos.yml
+  roles:
+    - comun
+    - gestor_archivo

@@ -1,0 +1,52 @@
+---
+- name: Instalar servidor web Apache
+  ansible.builtin.apt:
+    name: apache2
+    state: present
+
+- name: Asegurar que Apache esta arrancado
+  ansible.builtin.service:
+    name: apache2
+    state: started
+
+- name: Crear grupos de cada seccion del archivo
+  ansible.builtin.group:
+    name: "{{ item.grupo }}"
+    state: present
+  loop: "{{ secciones }}"
+
+- name: Crear cuentas del personal encargado de seccion
+  ansible.builtin.user:
+    name: "{{ item.encargado }}"
+    group: "{{ item.grupo }}"
+    shell: /bin/bash
+    create_home: true
+    password: "{{ vault_clave_personal | password_hash('sha512') }}"
+    update_password: on_create
+  loop: "{{ secciones }}"
+
+- name: Crear directorio raiz del portal web
+  ansible.builtin.file:
+    path: "{{ web_raiz }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Crear subdirectorios por seccion en el portal
+  ansible.builtin.file:
+    path: "{{ web_raiz }}/{{ item.nombre }}"
+    state: directory
+    owner: "{{ item.encargado }}"
+    group: "{{ item.grupo }}"
+    mode: "0755"
+  loop: "{{ secciones }}"
+
+- name: Desplegar portada HTML desde plantilla Jinja2
+  ansible.builtin.template:
+    src: ficha_portal.html.j2
+    dest: "{{ web_raiz }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: "0644"
+  notify: Reiniciar Apache

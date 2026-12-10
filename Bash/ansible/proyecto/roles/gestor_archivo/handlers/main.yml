@@ -1,0 +1,8 @@
+---
+- name: Registrar recarga de configuracion de archivo
+  ansible.builtin.copy:
+    dest: "{{ ruta_base }}/estado_recarga.txt"
+    content: "Configuracion aplicada correctamente en {{ ansible_facts['hostname'] }}\n"
+    owner: root
+    group: root
+    mode: "0644"

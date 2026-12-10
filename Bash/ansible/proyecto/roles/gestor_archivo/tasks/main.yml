@@ -1,0 +1,41 @@
+---
+- name: Crear directorio de deposito documental
+  ansible.builtin.file:
+    path: "{{ ruta_deposito }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Comprobar si existe el directorio de deposito
+  ansible.builtin.stat:
+    path: "{{ ruta_deposito }}"
+  register: estado_deposito
+
+- name: Crear fichero de credenciales del deposito
+  ansible.builtin.copy:
+    dest: "{{ ruta_deposito }}/.credenciales"
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      usuario=gestor_archivo
+      clave={{ vault_clave_deposito }}
+  no_log: true
+  when: estado_deposito.stat.exists
+
+- name: Generar fichero de configuracion del nodo desde plantilla
+  ansible.builtin.template:
+    src: informe_archivo.conf.j2
+    dest: "{{ ruta_base }}/archivo.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Registrar recarga de configuracion de archivo
+
+- name: Ajustar retencion maxima solo en el nodo de produccion
+  ansible.builtin.lineinfile:
+    path: "{{ ruta_base }}/archivo.conf"
+    regexp: '^retencion_dias='
+    line: 'retencion_dias=3650'
+  when: entorno == "produccion"

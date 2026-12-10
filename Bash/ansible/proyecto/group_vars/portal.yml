@@ -1,0 +1,13 @@
+---
+web_raiz: /var/www/archivo
+correo_contacto: consulta@archivomunicipal.local
+secciones:
+  - nombre: catalogo
+    grupo: sec_catalogo
+    encargado: arch_catalogo
+  - nombre: hemeroteca
+    grupo: sec_hemeroteca
+    encargado: arch_hemeroteca
+  - nombre: fondos_historicos
+    grupo: sec_fondos
+    encargado: arch_fondos

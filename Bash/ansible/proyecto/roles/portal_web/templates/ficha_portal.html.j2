@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{ organizacion }} - Portal</title>
+</head>
+<body>
+  <h1>{{ organizacion }}</h1>
+  <p>Nodo servidor: {{ ansible_facts['hostname'] }}</p>
+  <p>Sistema operativo: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+  <p>Rol en el cluster: {{ 'Nodo Principal' if nodo_principal else 'Nodo Secundario' }}</p>
+  <p>Contacto: {{ correo_contacto }}</p>
+</body>
+</html>
