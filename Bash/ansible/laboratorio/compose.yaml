@@ -1,0 +1,101 @@
+services:
+  control:
+    build: .
+    container_name: control
+    hostname: control
+    networks:
+      - ansible-net
+    volumes:
+      - ssh-keys:/shared-ssh
+      - ../proyecto:/home/ubuntu/ansible/proyecto
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        /usr/sbin/sshd
+        apt-get update && apt-get install -y ansible ansible-lint
+        mkdir -p /home/ubuntu/ansible
+        chown -R ubuntu:ubuntu /home/ubuntu/ansible
+        if [ ! -f /home/ubuntu/.ssh/id_ed25519 ]; then
+          su - ubuntu -c "ssh-keygen -t ed25519 -N '' -f /home/ubuntu/.ssh/id_ed25519"
+          cp /home/ubuntu/.ssh/id_ed25519.pub /shared-ssh/authorized_keys
+        fi
+        tail -f /dev/null
+
+  web1:
+    build: .
+    container_name: web1
+    hostname: web1
+    ports:
+      - "8081:80"
+    networks:
+      - ansible-net
+    volumes:
+      - ssh-keys:/shared-ssh
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while [ ! -f /shared-ssh/authorized_keys ]; do sleep 1; done
+        cp /shared-ssh/authorized_keys /home/ubuntu/.ssh/authorized_keys
+        chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+        chmod 600 /home/ubuntu/.ssh/authorized_keys
+        exec /usr/sbin/sshd -D
+
+  web2:
+    build: .
+    container_name: web2
+    hostname: web2
+    ports:
+      - "8082:80"
+    networks:
+      - ansible-net
+    volumes:
+      - ssh-keys:/shared-ssh
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while [ ! -f /shared-ssh/authorized_keys ]; do sleep 1; done
+        cp /shared-ssh/authorized_keys /home/ubuntu/.ssh/authorized_keys
+        chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+        chmod 600 /home/ubuntu/.ssh/authorized_keys
+        exec /usr/sbin/sshd -D
+
+  db1:
+    build: .
+    container_name: db1
+    hostname: db1
+    networks:
+      - ansible-net
+    volumes:
+      - ssh-keys:/shared-ssh
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while [ ! -f /shared-ssh/authorized_keys ]; do sleep 1; done
+        cp /shared-ssh/authorized_keys /home/ubuntu/.ssh/authorized_keys
+        chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+        chmod 600 /home/ubuntu/.ssh/authorized_keys
+        exec /usr/sbin/sshd -D
+
+  db2:
+    build: .
+    container_name: db2
+    hostname: db2
+    networks:
+      - ansible-net
+    volumes:
+      - ssh-keys:/shared-ssh
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while [ ! -f /shared-ssh/authorized_keys ]; do sleep 1; done
+        cp /shared-ssh/authorized_keys /home/ubuntu/.ssh/authorized_keys
+        chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+        chmod 600 /home/ubuntu/.ssh/authorized_keys
+        exec /usr/sbin/sshd -D
+
+networks:
+  ansible-net:
+    driver: bridge
+
+volumes:
+  ssh-keys:
