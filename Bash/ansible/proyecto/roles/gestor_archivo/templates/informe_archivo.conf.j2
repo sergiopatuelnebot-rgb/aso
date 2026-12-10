@@ -4,3 +4,6 @@ entorno={{ entorno }}
 arquitectura={{ ansible_facts['architecture'] }}
 deposito={{ ruta_deposito }}
 puerto={{ puerto_servicio }}
+{% if entorno == "produccion" %}
+retencion_dias=3650
+{% endif %}

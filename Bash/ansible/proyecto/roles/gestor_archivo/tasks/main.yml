@@ -32,10 +32,3 @@
     group: root
     mode: "0644"
   notify: Registrar recarga de configuracion de archivo
-
-- name: Ajustar retencion maxima solo en el nodo de produccion
-  ansible.builtin.lineinfile:
-    path: "{{ ruta_base }}/archivo.conf"
-    regexp: '^retencion_dias='
-    line: 'retencion_dias=3650'
-  when: entorno == "produccion"
